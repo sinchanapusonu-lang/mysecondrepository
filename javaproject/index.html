@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Expense Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0b1120, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn-label {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover, .btn-label:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #062033;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .total-box {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .total-box span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .total-box strong {
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    .category-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .cat-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+    }
+
+    .cat-item small {
+      color: var(--muted);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filters input, .filters select {
+      min-width: 170px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #86efac;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Personal Expense Tracker</h1>
+        <p>Track daily spending, filter categories, and save data automatically in your browser.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" id="exportCsvBtn">Export CSV</button>
+        <label class="btn-label" for="importCsvInput">Import CSV</label>
+        <input type="file" id="importCsvInput" accept=".csv,text/csv" style="display:none;" />
+        <button type="button" id="clearAllBtn" class="danger">Clear All</button>
+      </div>
+    </header>
+
+    <div class="grid-top">
+      <section class="card">
+        <h2>Add Expense</h2>
+        <form id="expenseForm" class="form-grid">
+          <div class="form-group">
+            <label for="categoryInput">Category</label>
+            <select id="categoryInput" required>
+              <option value="FOOD">FOOD</option>
+              <option value="TRAVEL">TRAVEL</option>
+              <option value="BILLS">BILLS</option>
+              <option value="SHOPPING">SHOPPING</option>
+              <option value="EDUCATION">EDUCATION</option>
+              <option value="OTHER">OTHER</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="amountInput">Amount (Rs.)</label>
+            <input type="number" id="amountInput" step="0.01" min="0.01" placeholder="90.00" required />
+          </div>
+
+          <div class="form-group">
+            <label for="dateInput">Date</label>
+            <input type="date" id="dateInput" required />
+          </div>
+
+          <div class="form-group">
+            <label for="noteInput">Note</label>
+            <input type="text" id="noteInput" placeholder="e.g., idli" maxlength="100" />
+          </div>
+
+          <div class="form-group full">
+            <button type="submit" class="primary">Add Expense</button>
+          </div>
+        </form>
+        <div id="statusMsg" class="status-msg"></div>
+      </section>
+
+      <section class="card">
+        <h2>Summary</h2>
+        <div class="total-box">
+          <span>Total Spent</span>
+          <strong id="totalSpentText">Rs. 0.00</strong>
+        </div>
+        <div id="categorySummary" class="category-list"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Expense History</h2>
+      <div class="filters">
+        <select id="filterCategory">
+          <option value="ALL">All Categories</option>
+          <option value="FOOD">FOOD</option>
+          <option value="TRAVEL">TRAVEL</option>
+          <option value="BILLS">BILLS</option>
+          <option value="SHOPPING">SHOPPING</option>
+          <option value="EDUCATION">EDUCATION</option>
+          <option value="OTHER">OTHER</option>
+        </select>
+        <input type="text" id="searchNoteInput" placeholder="Search notes..." />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Category</th>
+              <th>Amount (Rs.)</th>
+              <th>Note</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "personal_expense_tracker_items_v1";
+    const CATEGORIES = ["FOOD", "TRAVEL", "BILLS", "SHOPPING", "EDUCATION", "OTHER"];
+
+    const form = document.getElementById("expenseForm");
+    const categoryInput = document.getElementById("categoryInput");
+    const amountInput = document.getElementById("amountInput");
+    const dateInput = document.getElementById("dateInput");
+    const noteInput = document.getElementById("noteInput");
+    const filterCategory = document.getElementById("filterCategory");
+    const searchNoteInput = document.getElementById("searchNoteInput");
+    const tableBody = document.getElementById("expenseTableBody");
+    const totalSpentText = document.getElementById("totalSpentText");
+    const categorySummary = document.getElementById("categorySummary");
+    const statusMsg = document.getElementById("statusMsg");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const importCsvInput = document.getElementById("importCsvInput");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+
+    dateInput.value = new Date().toISOString().split("T")[0];
+
+    let expenses = loadExpenses();
+
+    function loadExpenses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveExpenses() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+    }
+
+    function getNextId() {
+      const maxId = expenses.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0);
+      return maxId + 1;
+    }
+
+    function showStatus(message) {
+      statusMsg.textContent = message;
+      setTimeout(() => {
+        if (statusMsg.textContent === message) {
+          statusMsg.textContent = "";
+        }
+      }, 2500);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function renderSummary() {
+      const total = expenses.reduce((sum, item) => sum + Number(item.amount), 0);
+      totalSpentText.textContent = `Rs. ${total.toFixed(2)}`;
+
+      const totalsByCat = {};
+      CATEGORIES.forEach((cat) => {
+        totalsByCat[cat] = 0;
+      });
+      expenses.forEach((item) => {
+        if (totalsByCat[item.category] !== undefined) {
+          totalsByCat[item.category] += Number(item.amount);
+        }
+      });
+
+      categorySummary.innerHTML = CATEGORIES.map(
+        (cat) => `
+          <div class="cat-item">
+            <small>${cat}</small>
+            <strong>Rs. ${totalsByCat[cat].toFixed(2)}</strong>
+          </div>
+        `
+      ).join("");
+    }
+
+    function renderTable() {
+      const selectedCat = filterCategory.value;
+      const query = searchNoteInput.value.trim().toLowerCase();
+
+      const filtered = expenses.filter((item) => {
+        const matchesCat = selectedCat === "ALL" || item.category === selectedCat;
+        const matchesNote = !query || String(item.note || "").toLowerCase().includes(query);
+        return matchesCat && matchesNote;
+      });
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="6" class="empty-state">No expenses match your current view.</td></tr>`;
+        return;
+      }
+
+      tableBody.innerHTML = filtered
+        .map(
+          (item) => `
+            <tr>
+              <td>#${item.id}</td>
+              <td><span class="badge">${escapeHtml(item.category)}</span></td>
+              <td>${Number(item.amount).toFixed(2)}</td>
+              <td>${escapeHtml(item.note || "No note")}</td>
+              <td>${escapeHtml(item.date)}</td>
+              <td><button type="button" class="danger" onclick="deleteExpense(${item.id})">Delete</button></td>
+            </tr>
+          `
+        )
+        .join("");
+    }
+
+    window.deleteExpense = function (id) {
+      expenses = expenses.filter((item) => item.id !== id);
+      saveExpenses();
+      renderSummary();
+      renderTable();
+      showStatus(`Deleted expense #${id}.`);
+    };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(amountInput.value);
+      if (Number.isNaN(amount) || amount <= 0) {
+        showStatus("Please enter a valid positive amount.");
+        return;
+      }
+
+      const newExpense = {
+        id: getNextId(),
+        category: categoryInput.value,
+        amount,
+        note: noteInput.value.trim() || "No note",
+        date: dateInput.value || new Date().toISOString().split("T")[0]
+      };
+
+      expenses.push(newExpense);
+      saveExpenses();
+      renderSummary();
+      renderTable();
+
+      amountInput.value = "";
+      noteInput.value = "";
+      amountInput.focus();
+      showStatus(`Added #${newExpense.id} (${newExpense.category}).`);
+    });
+
+    filterCategory.addEventListener("change", renderTable);
+    searchNoteInput.addEventListener("input", renderTable);
+
+    exportCsvBtn.addEventListener("click", () => {
+      const lines = expenses.map((item) => {
+        const safeNote = String(item.note || "No note").replaceAll(",", "&#44;");
+        return `${item.id},${item.category},${Number(item.amount).toFixed(1)},${safeNote},${item.date}`;
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "expenses.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+      showStatus("Exported expenses.csv.");
+    });
+
+    importCsvInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || "");
+        const rows = text.split(/\r?\n/).filter((line) => line.trim() !== "");
+        const imported = [];
+
+        rows.forEach((line, idx) => {
+          const parts = line.split(",");
+          if (parts.length < 5) return;
+          const id = Number(parts[0].trim()) || idx + 1;
+          const cat = parts[1].trim().toUpperCase();
+          const amount = parseFloat(parts[2].trim());
+          const note = parts[3].replaceAll("&#44;", ",").trim() || "No note";
+          const date = parts[4].trim();
+
+          if (CATEGORIES.includes(cat) && !Number.isNaN(amount) && amount > 0 && date) {
+            imported.push({ id, category: cat, amount, note, date });
+          }
+        });
+
+        if (imported.length > 0) {
+          expenses = imported;
+          saveExpenses();
+          renderSummary();
+          renderTable();
+          showStatus(`Imported ${imported.length} expense(s).`);
+        } else {
+          showStatus("No valid expense rows found in CSV.");
+        }
+        importCsvInput.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    clearAllBtn.addEventListener("click", () => {
+      if (expenses.length === 0) return;
+      expenses = [];
+      saveExpenses();
+      renderSummary();
+      renderTable();
+      showStatus("Cleared all saved expenses.");
+    });
+
+    renderSummary();
+    renderTable();
+  </script>
+</body>
+</html>
